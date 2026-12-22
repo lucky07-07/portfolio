@@ -1,141 +1,90 @@
-import { useEffect, useRef, useState } from "react";
-import { motion } from "framer-motion";
-import { Menu, X, Download } from "lucide-react";
-import { profile } from "../data/portfolio";
-import { useMachine } from "../lib/machine";
-import { disclosure } from "../lib/machines";
+import { useEffect, useRef, useState } from 'react'
+import { ArrowUpRight, Menu, Moon, Sun, X } from 'lucide-react'
 
-const DESKTOP = "(min-width: 1024px)";
+const links = [
+  ['projects', 'Projects'],
+  ['achievements', 'Achievements'],
+  ['skills', 'Skills'],
+  ['about', 'About'],
+]
 
-export default function Navbar({ items, activeSection, onNavigate }) {
+function ThemeToggle() {
+  const [dark, setDark] = useState(() => document.documentElement.dataset.theme === 'dark')
 
-    const navRef = useRef(null);
-    const [menu, send] = useMachine(disclosure);
-    const [scrolled, setScrolled] = useState(false);
-    const open = menu === "open";
+  useEffect(() => {
+    const theme = dark ? 'dark' : 'light'
+    document.documentElement.dataset.theme = theme
+    document.querySelector('meta[name="theme-color"]').content = dark ? '#161616' : '#faf9f6'
+  }, [dark])
 
-    useEffect(() => {
-        const onScroll = () => setScrolled(window.scrollY > 24);
-        onScroll();
-        window.addEventListener("scroll", onScroll, { passive: true });
-        return () => window.removeEventListener("scroll", onScroll);
-    }, []);
+  function toggle() {
+    setDark(!dark)
+    try {
+      localStorage.setItem('theme', dark ? 'light' : 'dark')
+    } catch {
+      // Private browsing can disable storage. The current tab still switches.
+    }
+  }
 
-    // While the menu is open: Escape, a tap outside the bar, or widening to the
-    // desktop layout all close it.
-    useEffect(() => {
-        if (!open) return;
-        const close = () => send("CLOSE");
-        const onKey = (e) => e.key === "Escape" && close();
-        const onOutside = (e) => !navRef.current?.contains(e.target) && close();
-        const desktop = window.matchMedia(DESKTOP);
+  return (
+    <button className="icon-button" onClick={toggle} aria-label={`Switch to ${dark ? 'light' : 'dark'} theme`}>
+      {dark ? <Sun size={20} /> : <Moon size={20} />}
+    </button>
+  )
+}
 
-        window.addEventListener("keydown", onKey);
-        document.addEventListener("pointerdown", onOutside);
-        desktop.addEventListener("change", close);
-        return () => {
-            window.removeEventListener("keydown", onKey);
-            document.removeEventListener("pointerdown", onOutside);
-            desktop.removeEventListener("change", close);
-        };
-    }, [open, send]);
+export default function Navbar() {
+  const [open, setOpen] = useState(false)
+  const toggle = useRef(null)
+  const header = useRef(null)
 
-    const handleNav = (id) => {
-        send("CLOSE");
-        onNavigate(id);
-    };
+  useEffect(() => {
+    if (!open) return
+    function closeOnEscape(event) {
+      if (event.key === 'Escape') {
+        setOpen(false)
+        toggle.current.focus()
+      }
+    }
+    function outside(event) {
+      if (!header.current.contains(event.target)) setOpen(false)
+    }
+    const desktop = matchMedia('(min-width: 801px)')
+    const close = () => setOpen(false)
+    desktop.addEventListener('change', close)
+    document.addEventListener('keydown', closeOnEscape)
+    document.addEventListener('pointerdown', outside)
+    document.addEventListener('focusin', outside)
+    return () => {
+      desktop.removeEventListener('change', close)
+      document.removeEventListener('keydown', closeOnEscape)
+      document.removeEventListener('pointerdown', outside)
+      document.removeEventListener('focusin', outside)
+    }
+  }, [open])
 
-    return (
-        <nav
-            ref={navRef}
-            data-surface={scrolled || open ? "solid" : "clear"}
-            className={`fixed left-0 right-0 top-0 z-40 border-b transition-colors duration-300 ${
-                scrolled || open ? "border-line bg-paper/90 backdrop-blur-xl" : "border-transparent"
-            }`}
-        >
-            <div className="mx-auto flex h-16 max-w-[1160px] items-center justify-between px-5 sm:px-8">
-                <button type="button" onClick={() => handleNav("overview")} className="flex min-h-11 items-center gap-2.5">
-                    <span className="font-display text-[24px] leading-none text-ink">
-                        Anil <span className="italic">Kumar</span>
-                    </span>
-                    <span className="hidden rounded-full border border-line2 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-ink3 sm:inline">
-                        / ml
-                    </span>
-                </button>
-
-                {/* Desktop links */}
-                <div className="hidden items-center gap-5 lg:flex xl:gap-7">
-                    {items.map(({ name, id }) => {
-                        const on = activeSection === id;
-                        return (
-                            <button
-                                type="button"
-                                key={id}
-                                onClick={() => handleNav(id)}
-                                aria-current={on ? "true" : undefined}
-                                className={`relative whitespace-nowrap py-2 text-[13.5px] transition-colors ${on ? "text-ink" : "text-ink3 hover:text-ink"}`}
-                            >
-                                {name}
-                                {on && (
-                                    <motion.span
-                                        layoutId="nav-mark"
-                                        transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                                        className="absolute -bottom-0.5 left-0 right-0 mx-auto h-[1.5px] w-full bg-accent"
-                                    />
-                                )}
-                            </button>
-                        );
-                    })}
-                </div>
-
-                <div className="flex items-center gap-2">
-                    <a
-                        href={profile.resume}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="btn-primary min-h-11 touch-manipulation !px-4 !py-2 !text-[13px] lg:min-h-0"
-                    >
-                        <Download size={13} /> CV
-                    </a>
-                    <button
-                        type="button"
-                        onClick={() => send("TOGGLE")}
-                        aria-label={open ? "Close menu" : "Open menu"}
-                        aria-expanded={open}
-                        aria-controls="mobile-menu"
-                        data-state={menu}
-                        className="flex h-11 w-11 touch-manipulation items-center justify-center rounded-full border border-line2 text-ink lg:hidden"
-                    >
-                        {open ? <X size={17} /> : <Menu size={17} />}
-                    </button>
-                </div>
-            </div>
-
-            {/* Mobile menu: a plain CSS height transition driven by data-state. */}
-            <div
-                id="mobile-menu"
-                data-state={menu}
-                inert={!open}
-                className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out lg:hidden ${
-                    open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
-                }`}
-            >
-                <div className="overflow-hidden">
-                    <div className="mx-auto flex max-h-[calc(100dvh-4rem)] max-w-[1160px] flex-col overflow-y-auto px-5 pb-5 sm:px-8">
-                        {items.map(({ name, id }, i) => (
-                            <button
-                                type="button"
-                                key={id}
-                                onClick={() => handleNav(id)}
-                                className="flex touch-manipulation items-baseline gap-4 border-t border-line py-3.5 text-left"
-                            >
-                                <span className={`font-mono text-[10.5px] ${activeSection === id ? "text-accent" : "text-ink4"}`}>0{i + 1}</span>
-                                <span className={`font-display text-[22px] leading-none ${activeSection === id ? "italic text-accent" : "text-ink"}`}>{name}</span>
-                            </button>
-                        ))}
-                    </div>
-                </div>
-            </div>
+  return (
+    <header ref={header} className="masthead">
+      <div className="wrap nav-inner">
+        <a href="#overview" aria-label="Anil Kumar home" className="brand" onClick={() => setOpen(false)}>
+          <img src="/ak.svg" width="54" height="36" alt="" />
+        </a>
+        <div className="nav-actions flex items-center gap-3">
+          <ThemeToggle />
+          <a className="button solid" href="#contact" onClick={() => setOpen(false)}>
+            Contact <ArrowUpRight size={16} />
+          </a>
+          <button ref={toggle} className="menu-toggle icon-button" aria-label={open ? 'Close menu' : 'Open menu'}
+            aria-expanded={open} aria-controls="navigation" onClick={() => setOpen(!open)}>
+            {open ? <X /> : <Menu />}
+          </button>
+        </div>
+        <nav id="navigation" aria-label="Main" className={open ? 'is-open' : ''}>
+          {links.map(([id, label]) => (
+            <a href={`#${id}`} key={id} onClick={() => setOpen(false)}>{label}</a>
+          ))}
         </nav>
-    );
+      </div>
+    </header>
+  )
 }
