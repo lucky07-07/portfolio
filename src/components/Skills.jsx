@@ -1,10 +1,10 @@
-import { BrainCircuit, Boxes, Database, Cloud } from 'lucide-react'
+import { BrainCircuit, Boxes, ScanEye, Cloud } from 'lucide-react'
 import SectionHeader from './SectionHeader'
 
 const groups = [
   { name: 'Machine learning', icon: BrainCircuit, tools: ['Python', 'PyTorch', 'TensorFlow', 'scikit-learn', 'XGBoost', 'OpenCV'] },
   { name: 'LLMs & agents', icon: Boxes, tools: ['Hugging Face', 'LangChain', 'LangGraph', 'Ollama'] },
-  { name: 'Data', icon: Database, tools: ['pandas', 'DuckDB', 'PySpark', 'Kafka', 'PostgreSQL'] },
+  { name: 'DL & computer vision', icon: ScanEye, tools: ['CNNs', 'ViT', 'ONNX', 'Quantization', 'Edge deployment'] },
   { name: 'Deployment', icon: Cloud, tools: ['AWS', 'Docker', 'Kubernetes', 'FastAPI', 'React', 'Git'] },
 ]
 

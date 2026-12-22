@@ -22,7 +22,7 @@ export default function Hero() {
       <div className="intro">
         <a className="finalist-badge" href="#achievements" aria-label={`${finalist.event} Finalist`}>
           <Laurel />
-          <span>{finalist.organizers}<small>Hackathon Finalist</small></span>
+          <span>{finalist.organizers} <small>Hackathon Finalist</small></span>
           <Laurel />
         </a>
         <h1 id="identity">{profile.name}<span aria-hidden="true">.</span></h1>

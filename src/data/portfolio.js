@@ -247,7 +247,7 @@ export const certifications = [
 ]
 
 export const education = [
-  { title: 'M.Tech in Data Science', school: 'Amrita Vishwa Vidyapeetham, Bengaluru', years: '2025 – Present', score: '8.16 CGPA' },
+  { title: 'M.Tech in Data Science', school: 'Amrita Vishwa Vidyapeetham, Bengaluru', years: '2025 – Present', score: '8.26 CGPA' },
   { title: 'B.Tech in Computer Science', school: 'Vel Tech R&D Institute of Science and Technology, Chennai', years: '2017 – 2021', score: '7.44 CGPA' },
   { title: 'Class XII', school: 'Sri Chaitanya Junior College, Tirupati', years: '2017', score: '94.4%' },
 ]
